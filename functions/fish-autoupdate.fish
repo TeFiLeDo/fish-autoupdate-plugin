@@ -1,4 +1,6 @@
-function fish-autoupdate
+function fish-autoupdate \
+    -d "Automatically update fish plugins every once in a while."
+
     set -f name "[$(status current-function)]"
     set -f config_dir "$HOME/.config/fish"
     if set -q XDG_CONFIG_HOME
