@@ -1,16 +1,22 @@
 function fish-autoupdate
+    set -f name "[$(status current-function)]"
+
+    # parse arguments
     argparse --max-args 1 --strict-longopts \
         (fish_opt --short h --long help) \
         (fish_opt --short V --long version) \
+        (fish_opt --short v --long verbose) \
         -- $argv
     or return
 
-    if set -ql _flag_help
-        printf "%s\n" "USAGE: fish-autoupdate [OPTIONS] <COMMAND>" \
+    # print help message if requested
+    if set -q _flag_help
+        printf "%s\n" "USAGE: $(status current-function) [OPTIONS] <COMMAND>" \
             "" \
             "OPTIONS:" \
             "    -h --help       Print this help message." \
             "    -V --version    Print version information." \
+            "    -v --verbose    Print more detailed output." \
             "" \
             "COMMANDs:" \
             "    update    Update the installed fish plugins, if enough time " \
@@ -18,20 +24,24 @@ function fish-autoupdate
         return
     end
 
-    if set -ql _flag_version
+    # print version if requested
+    if set -q _flag_version
         echo -- "fish-autoupdate-plugin, version 0.6 \"flying fox\"" >&2
         return
     end
 
     if test \( 1 -ne (count $argv) \) -o \( update != "$argv[1]" \)
-        echo "unknown command, see \"fish-autoupdate --help\"" >&2
+        echo "$name: unknown command, see \"fish-autoupdate --help\"" >&2
         return 1
     end
 
     # don't run if explicitly disabled
-    set -q faup_disabled
-    and test $faup_disabled = true
-    and return
+    if set -q faup_disabled; and test $faup_disabled = true
+        if set -q _flag_verbose
+            echo "$name: stopping because disabled" >&2
+        end
+        return
+    end
 
     # check if a day has passed since the last autoupdate
     if set -q faup_last_update
@@ -40,6 +50,9 @@ function fish-autoupdate
         or set -l delta "24*60*60"
 
         if test $faup_last_update -gt (math (date +%s) - $delta)
+            if set -q _flag_verbose
+                echo "$name: not enough time passed since last update" >&2
+            end
             return
         end
     end
@@ -60,9 +73,12 @@ function fish-autoupdate
 
         # check if locking process is still running
         if test -d "/proc/$lock_pid"
+            if set -q _flag_verbose
+                echo "$name: update already in progress" >&2
+            end
             return
         else
-            echo "[faup]: detected lock from inactive process, overriding"
+            echo "$name: detected lock from inactive process, overriding" >&2
             rm $lock
         end
     end
@@ -70,14 +86,14 @@ function fish-autoupdate
     # try to obtain lock
     ln -s $fish_pid $lock
     if test $status != 0
-        echo "[faup]: tried to initiate automatic update, failed to get lock"
+        echo "$name: tried to initiate automatic update, failed to get lock" >&2
         return
     end
-    echo "[faup]: initiating automatic update"
+    echo "$name: initiating automatic update" >&2
 
     # download new plugin list
     if set -q faup_url
-        echo "[faup]: downloading plugin list from $faup_url, saving to $target"
+        echo "$name: downloading plugin list from $faup_url, saving to $target" >&2
 
         set -q faup_target
         and set -l target $faup_target
@@ -85,7 +101,7 @@ function fish-autoupdate
 
         curl -L $faup_url -o $target
         if test $status != 0
-            echo "[faup]: downloading plugin list failed"
+            echo "$name: downloading plugin list failed" >&2
         end
     end
 
@@ -97,11 +113,11 @@ function fish-autoupdate
             fisher update
     end
     if test $status != 0
-        echo "[faup]: update failed, consult plugin manager for further detail"
+        echo "$name: update failed, consult plugin manager for further detail" >&2
     end
 
     # cleanup
     set -U faup_last_update (date +%s)
     rm $lock
-    echo "[faup]: automatic update complete"
+    echo "$name: automatic update complete" >&2
 end
