@@ -176,6 +176,33 @@ function fish-autoupdate \
         end
     end
 
+    function _download \
+        -d "download a file, with caching and atomicity"
+        -a name verbose file_description url target
+
+        if test -n "$verbose"
+            echo -- "$name: downloading $file_description" \
+                "from \"$url\" to \"$target\"" >&2
+        end
+
+        set -f cache_dir "$HOME/.cache"
+        if set -q XDG_CACHE_HOME
+            set -f cache_dir "$XDG_CACHE_HOME"
+        end
+        set -f cache_file "$cache_dir/fish-autoupdate/$file_description"
+        set -f etag_file "$cache_file.etag"
+
+        curl --location "$url" --output "$cache_file" --create-dirs \
+            --etag-compare "$etag_file" --etag-save "$etag_file" \
+            --time-cond "$cache_file" --rremote-time
+        if test "$status" != 0
+            echo -- "$name: download failed" >&2
+            return 1
+        end
+
+        cp "$cache_file" "$target"
+    end
+
     function _cmd_update \
         -d "perform an update if needed" \
         -a name verbose disabled last_update delta url target manager
@@ -198,11 +225,8 @@ function fish-autoupdate \
 
         # if requested, download the plugin list
         if test -n "$url"
-            echo "$name: downloading plugin list from $url, saving to $target" >&2
-
-            curl -L $url -o $target
+            _download "$name" "$verbose" plugin_list "$url" "$target"
             if test "$status" != 0
-                echo "$name: downloading plugin list failed" >&2
                 return 1
             end
         end
