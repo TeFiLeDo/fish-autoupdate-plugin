@@ -52,7 +52,23 @@ function fish-autoupdate
             "" \
             "        The DELTA value is passed through fishs `math` command," \
             "        which means it can contain calculations. For example," \
-            "        \"24*60*60\" can be used to set it to one day." >&2
+            "        \"24*60*60\" can be used to set it to one day." \
+            "" \
+            "    url [URL]" \
+            "" \
+            "        Get or set the url from which the plugins list is" \
+            "        downloaded before an update. Set to the empty string" \
+            "        \"\" to disable this feature. Empty by default." \
+            "" \
+            "    target [TARGET]" \
+            "" \
+            "        Get or set the path to which the plugins list is saved" \
+            "        if it is downloaded before an update. Defaults to the" \
+            "        \"fish_plugins\" file in the fish config directory." \
+            "" \
+            "    target-reset" \
+            "" \
+            "        Reset the TARGET path to its default value." >&2
 
         return
     end
@@ -227,6 +243,21 @@ function fish-autoupdate
             else
                 printf "%i seconds\n" "$delta"
             end
+        case url
+            if set -q argv[2]
+                set -f url "$argv[2]"
+            else
+                echo -- "$url"
+            end
+        case target
+            if set -q argv[2]
+                set -f target (path resolve "$argv[2]")
+                set -f target_specified true
+            else
+                echo -- "$target"
+            end
+        case target-reset
+            set -f target_specified false
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
