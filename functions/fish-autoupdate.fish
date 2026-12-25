@@ -1,8 +1,30 @@
 function fish-autoupdate
-    if test \( 1 -ne (count $argv) \) -o \( update != $argv[1] \)
-        echo "usage: fish-autoupdate update" >&2
-        echo "This is currently very strict." >&2
-        echo "Other commands will be added later." >&2
+    argparse --max-args 1 --strict-longopts \
+        (fish_opt --short h --long help) \
+        (fish_opt --short V --long version) \
+        -- $argv
+    or return
+
+    if set -ql _flag_help
+        printf "%s\n" "USAGE: fish-autoupdate [OPTIONS] <COMMAND>" \
+            "" \
+            "OPTIONS:" \
+            "    -h --help       Print this help message." \
+            "    -V --version    Print version information." \
+            "" \
+            "COMMANDs:" \
+            "    update    Update the installed fish plugins, if enough time " \
+            "              has passed since the last update." >&2
+        return
+    end
+
+    if set -ql _flag_version
+        echo -- "fish-autoupdate-plugin, version 0.6 \"flying fox\"" >&2
+        return
+    end
+
+    if test \( 1 -ne (count $argv) \) -o \( update != "$argv[1]" \)
+        echo "unknown command, see \"fish-autoupdate --help\"" >&2
         return 1
     end
 
