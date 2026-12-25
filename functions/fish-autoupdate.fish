@@ -132,8 +132,7 @@ function fish-autoupdate \
     set -f manager fisher
 
     # read state from state file
-    if test -f "$state_file"
-
+    if test -s "$state_file"
         # the state file contains one value per line, key-value separated by =
         while read -l --delimiter \n line
             set -l parts (string split --max 1 = "$line")
