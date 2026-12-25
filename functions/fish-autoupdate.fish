@@ -83,7 +83,18 @@ function fish-autoupdate \
             "" \
             "        Supported values:" \
             "        - \"fisher\"" \
-            "        - \"omf\": Oh My Fish" >&2
+            "        - \"omf\": Oh My Fish" \
+            "" \
+            "    unset-legacy-universal-variables" \
+            "" \
+            "        In the past the fish-autoupdate-plugin utilized" \
+            "        universal variables to store its state. Now it uses a" \
+            "        state file instead. This command removes the old " \
+            "        variables." \
+            "" \
+            "        Note that the variables are automatically copied into" \
+            "        the state file the first time a command is run after" \
+            "        updating." >&2
 
         return
     end
@@ -154,24 +165,39 @@ function fish-autoupdate \
             end
         end <$state_file
     else # if no state file exists yet, try to migrate previous universal vars
+        set -f migration false
+
         if set -q faup_disabled; and test $faup_disabled = true
             set -f disabled true
+            set -f migration true
         end
         if set -q faup_last_update
             set -f last_update $faup_last_update
+            set -f migration true
         end
         if set -q faup_update_delta
             set -f delta $faup_update_delta
+            set -f migration true
         end
         if set -q faup_url
             set -f url $faup_url
+            set -f migration true
         end
         if set -q faup_target
             set -f target $faup_target
             set -f target_specified true
+            set -f migration true
         end
         if set -q faup_plugin_manager
             set -f manager $faup_plugin_manager
+            set -f migration true
+        end
+
+        if test "$migration" = true
+            echo -- \
+                "$name: migrated old universal variables into state file," \
+                "use \"$(status current-function)" \
+                "unset-legacy-universal-variables\" to remove them"
         end
     end
 
@@ -311,6 +337,13 @@ function fish-autoupdate \
             else
                 echo -- "$manager"
             end
+        case unset-legacy-universal-variables
+            set -Ue faup_disabled
+            set -Ue faup_last_update
+            set -Ue faup_update_delta
+            set -Ue faup_url
+            set -Ue faup_target
+            set -Ue faup_plugin_manager
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
