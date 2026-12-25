@@ -7,7 +7,7 @@ function fish-autoupdate
     set -f state_file "$config_dir/$(status current-function)_state"
 
     # parse arguments
-    argparse --max-args 1 --strict-longopts \
+    argparse --max-args 2 --strict-longopts \
         (fish_opt --short h --long help) \
         (fish_opt --short V --long version) \
         (fish_opt --short v --long verbose) \
@@ -27,8 +27,23 @@ function fish-autoupdate
             "                         [default: $state_file]" \
             "" \
             "COMMANDs:" \
-            "    update    Update the installed fish plugins, if enough time " \
-            "              has passed since the last update." >&2
+            "" \
+            "    update" \
+            "" \
+            "        Update the installed fish plugins, if enough time has" \
+            "        passed since the last update." \
+            "" \
+            "    disabled [DISABLE]" \
+            "" \
+            "        Check or set whether automatic updates are disabled." \
+            "" \
+            "    enable" \
+            "" \
+            "        Enable automatic updates." \
+            "" \
+            "    disable" \
+            "" \
+            "        Disable automatic updates." >&2
         return
     end
 
@@ -168,7 +183,7 @@ function fish-autoupdate
         echo "$name: automatic update complete" >&2
     end
 
-    switch $argv[1]
+    switch "$argv[1]"
         case update
             _cmd_update "$name" "$_flag_verbose" \
                 "$disabled" "$last_update" "$delta" "$url" "$target" "$manager"
@@ -177,6 +192,25 @@ function fish-autoupdate
             else
                 return 1
             end
+        case disabled
+            if set -q argv[2]
+                if test "$argv[2]" = true
+                    set -f disabled true
+                else
+                    set -f disabled false
+                end
+            else
+                if test "$disabled" = true
+                    echo disabled
+                else
+                    echo enabled
+                end
+                return
+            end
+        case enable
+            set -f disabled false
+        case disable
+            set -f disabled true
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
