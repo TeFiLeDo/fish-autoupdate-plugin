@@ -120,53 +120,69 @@ function fish-autoupdate
         end
     end
 
-    if test \( 1 -ne (count $argv) \) -o \( update != "$argv[1]" \)
-        echo "$name: unknown command, see \"fish-autoupdate --help\"" >&2
-        return 1
-    end
+    function _cmd_update \
+        -d "perform an update if needed" \
+        -a name verbose disabled last_update delta url target manager
 
-    # don't run if explicitly disabled
-    if test "$disabled" = true
-        if set -q _flag_verbose
-            echo "$name: stopping because disabled" >&2
+        # don't update if explicitly disabled
+        if test "$disabled" = true
+            if test -n "$verbose"
+                echo "$name: stopping because disabled" >&2
+            end
+            return
         end
-        return
-    end
 
-    # check if enough time has passed since the last autoupdate
-    if test "$last_update" -gt (math (date +%s) - "$delta")
-        if set -q _flag_verbose
-            echo "$name: not enough time passed since last update" >&2
+        # don't update if not enough time has passed since last time
+        if test "$last_update" -gt (math (date +%s) - "$delta")
+            if test -n "$verbose"
+                echo "$name: not enough time passed since last update" >&2
+            end
+            return
         end
-        return
-    end
 
-    echo "$name: initiating automatic update" >&2
+        # if requested, download the plugin list
+        if test -n "$url"
+            echo "$name: downloading plugin list from $url, saving to $target" >&2
 
-    # download new plugin list
-    if test -n "$url"
-        echo "$name: downloading plugin list from $url, saving to $target" >&2
-
-        curl -L $url -o $target
-        if test $status != 0
-            echo "$name: downloading plugin list failed" >&2
+            curl -L $url -o $target
+            if test "$status" != 0
+                echo "$name: downloading plugin list failed" >&2
+                return 1
+            end
         end
+
+        echo "$name: initiating automatic update" >&2
+
+        # run the actual update
+        switch $manager
+            case omf
+                omf update
+            case fisher '*'
+                fisher update
+        end
+        if test "$status" != 0
+            echo "$name: update failed, consult plugin manager for further detail" >&2
+            return 1
+        end
+
+        echo "$name: automatic update complete" >&2
     end
 
-    # trigger update
-    switch $manager
-        case omf
-            omf update
-        case fisher '*'
-            fisher update
+    switch $argv[1]
+        case update
+            _cmd_update "$name" "$_flag_verbose" \
+                "$disabled" "$last_update" "$delta" "$url" "$target" "$manager"
+            if test "$status" = 0
+                set -f last_update (date +%s)
+            else
+                return 1
+            end
+        case '*'
+            echo -- "$name: unknown sub-command \"$argv[1]\":" \
+                "see \"$(status current-function) --help\"" \
+                "for usage information" >&2
+            return 1
     end
-    if test $status != 0
-        echo "$name: update failed, consult plugin manager for further detail" >&2
-    end
-
-    # cleanup
-    set -f last_update (date +%s)
-    echo "$name: automatic update complete" >&2
 
     # write state to file
     printf "disabled=%s\nlast_update=%i\ndelta=%i\nurl=%s\nmanager=%s" \
