@@ -1,25 +1,22 @@
-function _fish_autoupdate_plugin
+function fish-autoupdate
+    if test \( 1 -ne (count $argv) \) -o \( update != $argv[1] \)
+        echo "usage: fish-autoupdate update" >&2
+        echo "This is currently very strict." >&2
+        echo "Other commands will be added later." >&2
+        return 1
+    end
+
     # don't run if explicitly disabled
     set -q faup_disabled
     and test $faup_disabled = true
-    and return     
-
-    # only run in interactive session to make sure user is aware of update
-    if not status is-interactive
-        return
-    end
-
-    # only run at shell startup
-    if test (status current-command | tr -d '\n') != "fish"
-        return
-    end
+    and return
 
     # check if a day has passed since the last autoupdate
     if set -q faup_last_update
         set -q faup_update_delta
         and set -l delta $faup_update_delta
         or set -l delta "24*60*60"
-    
+
         if test $faup_last_update -gt (math (date +%s) - $delta)
             return
         end
@@ -31,7 +28,7 @@ function _fish_autoupdate_plugin
     else if set -q TMPDIR
         set lockdir $TMPDIR
     else
-        set lockdir "/tmp"
+        set lockdir /tmp
     end
     set -l lock "$lockdir/fish-autoupdate-plugin.$USER"
 
@@ -59,11 +56,11 @@ function _fish_autoupdate_plugin
     # download new plugin list
     if set -q faup_url
         echo "[faup]: downloading plugin list from $faup_url, saving to $target"
-        
+
         set -q faup_target
         and set -l target $faup_target
         or set -l target "$HOME/.config/fish/fish_plugins"
-        
+
         curl -L $faup_url -o $target
         if test $status != 0
             echo "[faup]: downloading plugin list failed"
@@ -86,5 +83,3 @@ function _fish_autoupdate_plugin
     rm $lock
     echo "[faup]: automatic update complete"
 end
-
-_fish_autoupdate_plugin
