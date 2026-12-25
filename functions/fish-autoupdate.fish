@@ -72,7 +72,16 @@ function fish-autoupdate
             "" \
             "    last-update" \
             "" \
-            "        See when the last auto-update was performed." >&2
+            "        See when the last auto-update was performed." \
+            "" \
+            "    manager [MANAGER]" \
+            "" \
+            "        Get or set the plugin manager which should be asked to" \
+            "        perform the actual update." \
+            "" \
+            "        Supported values:" \
+            "        - \"fisher\"" \
+            "        - \"omf\": Oh My Fish" >&2
 
         return
     end
@@ -264,6 +273,19 @@ function fish-autoupdate
             set -f target_specified false
         case last-update
             echo -- "last updated at" (date --date="@$last_update")
+        case manager
+            if set -q argv[2]
+                if contains "$argv[2]" fisher omf
+                    set -f manager "$argv[2]"
+                else
+                    echo -- "$name: unknown manager \"$argv[2]\":" \
+                        "see \"$(status current-function) --help\"" \
+                        "for supported values" >&2
+                    return 1
+                end
+            else
+                echo -- "$manager"
+            end
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
