@@ -68,7 +68,11 @@ function fish-autoupdate
             "" \
             "    target-reset" \
             "" \
-            "        Reset the TARGET path to its default value." >&2
+            "        Reset the TARGET path to its default value." \
+            "" \
+            "    last-update" \
+            "" \
+            "        See when the last auto-update was performed." >&2
 
         return
     end
@@ -258,6 +262,8 @@ function fish-autoupdate
             end
         case target-reset
             set -f target_specified false
+        case last-update
+            echo -- "last updated at" (date --date="@$last_update")
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
