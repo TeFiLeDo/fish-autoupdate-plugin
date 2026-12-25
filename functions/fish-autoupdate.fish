@@ -43,7 +43,17 @@ function fish-autoupdate
             "" \
             "    disable" \
             "" \
-            "        Disable automatic updates." >&2
+            "        Disable automatic updates." \
+            "" \
+            "    delta [DELTA]" \
+            "" \
+            "        Check or set the amount of time between two automatic" \
+            "        updates, in seconds. Defaults to one day." \
+            "" \
+            "        The DELTA value is passed through fishs `math` command," \
+            "        which means it can contain calculations. For example," \
+            "        \"24*60*60\" can be used to set it to one day." >&2
+
         return
     end
 
@@ -211,6 +221,12 @@ function fish-autoupdate
             set -f disabled false
         case disable
             set -f disabled true
+        case delta
+            if set -q argv[2]
+                set -f delta (math "$argv[2]")
+            else
+                printf "%i seconds\n" "$delta"
+            end
         case '*'
             echo -- "$name: unknown sub-command \"$argv[1]\":" \
                 "see \"$(status current-function) --help\"" \
