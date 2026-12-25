@@ -43,6 +43,27 @@ function fish-autoupdate
         set -f state_file "$_flag_state"
     end
 
+    # acquire lock and reexecute self
+    if test "$FLOCKER" != (status current-function)
+        if set -q _flag_verbose
+            echo "$name: acquiring lock on state file" >&2
+        end
+
+        set -lx FLOCKER (status current-function)
+        flock --exclusive --nonblocking --conflict-exit-code 5 \
+            "$state_file" (status fish-path) \
+            --command "$(status current-function) \$argv" -- $argv_opts $argv
+
+        if test 5 -eq "$status"
+            if set -q _flag_verbose
+                echo "$name: update already in progress, doing nothing" >&2
+            end
+            return
+        end
+
+        return $status
+    end
+
     # default state
     set -f disabled false
     set -f last_update 0
@@ -55,7 +76,6 @@ function fish-autoupdate
     set -f manager fisher
 
     # read state from state file
-    set -f state_file (path resolve "$state_file")
     if test -f "$state_file"
 
         # the state file contains one value per line, key-value separated by =
@@ -121,38 +141,6 @@ function fish-autoupdate
         return
     end
 
-    # prepare lock file path
-    if set -q XDG_RUNTIME_DIR
-        set lockdir $XDG_RUNTIME_DIR
-    else if set -q TMPDIR
-        set lockdir $TMPDIR
-    else
-        set lockdir /tmp
-    end
-    set -l lock "$lockdir/fish-autoupdate-plugin.$USER"
-
-    # check if lock exists
-    if test -L $lock
-        set -l lock_pid (readlink $lock)
-
-        # check if locking process is still running
-        if test -d "/proc/$lock_pid"
-            if set -q _flag_verbose
-                echo "$name: update already in progress" >&2
-            end
-            return
-        else
-            echo "$name: detected lock from inactive process, overriding" >&2
-            rm $lock
-        end
-    end
-
-    # try to obtain lock
-    ln -s $fish_pid $lock
-    if test $status != 0
-        echo "$name: tried to initiate automatic update, failed to get lock" >&2
-        return
-    end
     echo "$name: initiating automatic update" >&2
 
     # download new plugin list
@@ -178,7 +166,6 @@ function fish-autoupdate
 
     # cleanup
     set -f last_update (date +%s)
-    rm $lock
     echo "$name: automatic update complete" >&2
 
     # write state to file
