@@ -83,6 +83,15 @@ If your plugin manager is not already supported, you have two options:
    usage and behaviour.
 
 ## Changelog
+### [v0.8 - Hovering Hare - 2026-12-26][v0.8]
+This is a hotfix of a minor bug introduced in [v0.7 - Gulping Giraffe][v0.7].
+
+The intention is for this to be the first stable version (v1.0). If no errors
+are reported within about a month, it will be re-released as such.
+
+#### Fixed
+- [The newly incorrect version string printout](de6515cafe70906dd537e0380820e11005effb1a)
+
 ### [v0.7 - Gulping Giraffe - 2026-12-26][v0.7]
 This is a hotfix of a major bug introduced in [v0.6 - Flying Fox][v0.6].
 
@@ -168,3 +177,4 @@ This is the _initial release_. As such, there are no changes to explain.
 [v0.5]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.5
 [v0.6]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.6
 [v0.7]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.7
+[v0.8]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.8
