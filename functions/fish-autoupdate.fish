@@ -222,7 +222,7 @@ function fish-autoupdate \
 
         curl --location "$url" --output "$cache_file" --create-dirs \
             --etag-compare "$etag_file" --etag-save "$etag_file" \
-            --time-cond "$cache_file" --rremote-time
+            --time-cond "$cache_file" --remote-time
         if test "$status" != 0
             echo -- "$name: download failed" >&2
             return 1
