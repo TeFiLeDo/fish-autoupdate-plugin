@@ -1,6 +1,6 @@
 # fish-autoupdate-plugin
-A fish shell plugin that triggers a plugin manager to run an update up to once a
-day.
+A fish shell plugin that triggers a plugin manager to run an update every once
+in a while.
 
 ## Installation
 To install this plugin with [fisher], just run:
@@ -8,34 +8,45 @@ To install this plugin with [fisher], just run:
 fisher install TeFiLeDo/fish-autoupdate-plugin
 ```
 
+To then run your first update restart your shell. Alternatively you can also
+run this command:
+```console
+fish-autoupdate update
+```
+
+To get a list of commands and options, run:
+```console
+fish-autoupdate --help
+```
+
 ## Configuration
-You can configure several aspects of this programs functionality with universal 
-variables.
+You can configure several aspects of this programs functionality with these
+commands.
 
 ### Disable extension
-You can disable this extension on specific computers, in case you share your 
+You can disable this extension on specific computers, in case you share your
 plugin list across several systems:
 ```console
-set -U faup_disabled true
+fish-autoupdate disable
 ```
 
 ### Automatically download plugins list via curl
 If you want to automatically download the plugin list via http, this plugin can
 do that for you:
 ```console
-set -U faup_url <your_url>
+fish-autoupdate url <your_url>
 ```
 
 If you want to save it somewhere else than `$HOME/.config/fish_plugins`, the
 output path can be configured:
 ```console
-set -U faup_target <path>
+fish-autoupdate target <path>
 ```
 
 ### Use other plugin manager than [fisher]
 If you want to use another plugin manager than [fisher], you can do this by:
 ```console
-set -U faup_plugin_manager <pm>
+fish-autoupdate manager <pm>
 ```
 
 For supported plugin managers see the list below.
@@ -47,7 +58,7 @@ as default.
 If you want updates to happen more often or less than once a day, you can do
 this:
 ```console
-set -U faup_update_delta <delta>
+fish-autoupdate delta <delta>
 ```
 
 `<delta>` is the minimum number of seconds between updates.
@@ -58,7 +69,7 @@ _default_ value).
 
 ## Supported plugin managers
 The following plugin managers are supported. Use the following keys to use them:
-- [fisher]: `fisher`, or any other value not used by an other plugin manager.
+- [fisher]: `fisher`, the default
 - [Oh My Fish][omf]: `omf`
 
 I'm happy to add support for more plugin managers if requested. In fact, I
