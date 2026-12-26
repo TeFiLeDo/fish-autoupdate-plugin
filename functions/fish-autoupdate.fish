@@ -202,7 +202,7 @@ function fish-autoupdate \
     end
 
     function _download \
-        -d "download a file, with caching and atomicity"
+        -d "download a file, with caching and atomicity" \
         -a name verbose file_description url target
 
         if test -n "$verbose"
