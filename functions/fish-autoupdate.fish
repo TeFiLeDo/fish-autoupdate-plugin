@@ -23,8 +23,8 @@ function fish-autoupdate \
         printf "%s\n" "USAGE: $(status current-function) [OPTIONS] <COMMAND>" \
             "" \
             "OPTIONS:" \
-            "    -h --help            Print this help message." \
-            "    -V --version         Print version information." \
+            "    -h --help            Print this help message and exit." \
+            "    -V --version         Print version information and exit." \
             "    -v --verbose         Print more detailed output." \
             "    -i --ignore-delta    Trigger an update even if not enough" \
             "                         time has passed." \
