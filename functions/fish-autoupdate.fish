@@ -84,8 +84,8 @@ function fish-autoupdate \
             "        Get or set the plugin manager which should be asked to" \
             "        perform the actual update." \
             "" \
-            "        Supported values:" \
-            "        - \"fisher\"" \
+            "        Supported MANAGERs:" \
+            "        - \"fisher\": the default" \
             "        - \"omf\": Oh My Fish" \
             "" \
             "    unset-legacy-universal-variables" \
