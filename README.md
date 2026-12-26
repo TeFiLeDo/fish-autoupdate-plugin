@@ -83,6 +83,15 @@ If your plugin manager is not already supported, you have two options:
    usage and behaviour.
 
 ## Changelog
+### [v0.7 - Gulping Giraffe - 2026-12-26][v0.7]
+This is a hotfix of a major bug introduced in [v0.6 - Flying Fox][v0.6].
+
+The intention is for this to be the first stable version (v1.0). If no errors
+are reported within about a month, it will be re-released as such.
+
+#### Fixed
+- [A typo in the curl command](4bd666b751409a78a91628bdb4f5b93d06e778c1)
+
 ### [v0.6 - Flying Fox - 2026-12-26][v0.6]
 
 This is a major revision. Most of the code has been rewritten or reorganized.
@@ -158,3 +167,4 @@ This is the _initial release_. As such, there are no changes to explain.
 [v0.4]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.4
 [v0.5]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.5
 [v0.6]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.6
+[v0.7]: https://github.com/TeFiLeDo/fish-autoupdate-plugin/releases/tag/v0.7
