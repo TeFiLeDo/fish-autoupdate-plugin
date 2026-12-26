@@ -104,7 +104,7 @@ function fish-autoupdate \
 
     # print version if requested
     if set -q _flag_version
-        echo -- "fish-autoupdate-plugin, version 0.6 \"flying fox\"" >&2
+        echo -- "fish-autoupdate-plugin, version 0.6 \"Flying Fox\"" >&2
         return
     end
 
