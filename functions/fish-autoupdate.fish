@@ -13,6 +13,7 @@ function fish-autoupdate \
         (fish_opt --short h --long help) \
         (fish_opt --short V --long version) \
         (fish_opt --short v --long verbose) \
+        (fish_opt --short i --long ignore-delta) \
         (fish_opt --long state --required-val) \
         -- $argv
     or return
@@ -25,6 +26,8 @@ function fish-autoupdate \
             "    -h --help            Print this help message." \
             "    -V --version         Print version information." \
             "    -v --verbose         Print more detailed output." \
+            "    -i --ignore-delta    Trigger an update even if not enough" \
+            "                         time has passed." \
             "       --state <FILE>    Use FILE for storing persistant state." \
             "                         [default: $state_file]" \
             "" \
@@ -230,7 +233,11 @@ function fish-autoupdate \
 
     function _cmd_update \
         -d "perform an update if needed" \
-        -a name verbose disabled last_update delta url target manager
+        -a name verbose \
+        disabled \
+        last_update ignore_delta delta \
+        url target \
+        manager
 
         # don't update if explicitly disabled
         if test "$disabled" = true
@@ -241,7 +248,9 @@ function fish-autoupdate \
         end
 
         # don't update if not enough time has passed since last time
-        if test "$last_update" -gt (math (date +%s) - "$delta")
+        if test \( "$last_update" -gt (math (date +%s) - "$delta") \) -a \
+                \( -z "$ignore_delta" \)
+
             if test -n "$verbose"
                 echo "$name: not enough time passed since last update" >&2
             end
@@ -275,8 +284,12 @@ function fish-autoupdate \
 
     switch "$argv[1]"
         case update
-            _cmd_update "$name" "$_flag_verbose" \
-                "$disabled" "$last_update" "$delta" "$url" "$target" "$manager"
+            _cmd_update \
+                "$name" "$_flag_verbose" \
+                "$disabled" \
+                "$last_update" "$_flag_ignore_delta" "$delta" \
+                "$url" "$target" \
+                "$manager"
             if test "$status" = 0
                 set -f last_update (date +%s)
             else
